@@ -14,7 +14,7 @@ defmodule Kindling.Converter.DateTime do
             zone: ""
 
   def parse!(value) do
-    {:ok, v, 0} = parse(value)
+    {:ok, v, _offset} = parse(value)
 
     v
   end
@@ -108,7 +108,9 @@ defmodule Kindling.Converter.DateTime do
 
   @doc false
   def do_second([], data), do: data
-  def do_second([c | tail], data) when c in ["+", "-", "Z"], do: do_zone(tail, data)
+
+  def do_second([c | tail], %{zone: ""} = data) when c in ["+", "-", "Z"],
+    do: do_zone(tail, %{data | zone: c})
 
   def do_second([hd | tail], %{second: second} = data),
     do: do_second(tail, %{data | second: second <> hd})
